@@ -1,0 +1,9 @@
+{
+  "name": "webwright",
+  "description": "Website creation and maintenance factory. Derive new website plays from this base.",
+  "created": "2026-02-22T00:00:00+00:00",
+  "layers": {},
+  "metadata": {
+    "type": "factory"
+  }
+}
