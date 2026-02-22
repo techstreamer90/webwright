@@ -18,6 +18,8 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
+from urllib.request import Request, urlopen
+from urllib.error import URLError
 
 # ============================================================
 # STATE
@@ -27,6 +29,7 @@ _site_state = None   # Full site state: config, pages, blocks, shared, metadata
 _site_status = None  # Build status: phase, progress
 _play_dir = None
 _lock = None
+_port = None         # Server port, set in on_load()
 
 
 def _now():
@@ -84,11 +87,12 @@ def _site_dir():
 # LIFECYCLE
 # ============================================================
 
-def on_load(play_dir, lock):
+def on_load(play_dir, lock, port=None):
     """Called when play is loaded. Load state and status from site/."""
-    global _site_state, _site_status, _play_dir, _lock
+    global _site_state, _site_status, _play_dir, _lock, _port
     _play_dir = play_dir
     _lock = lock
+    _port = port
     sd = Path(play_dir) / "site"
     if not sd.is_dir():
         _site_state = _empty_state()
@@ -134,11 +138,12 @@ def on_save(play_dir):
 
 def on_unload():
     """Called when play is unloaded. Clear state."""
-    global _site_state, _site_status, _play_dir, _lock
+    global _site_state, _site_status, _play_dir, _lock, _port
     _site_state = None
     _site_status = None
     _play_dir = None
     _lock = None
+    _port = None
 
 
 def on_checkpoint_save():
@@ -441,7 +446,24 @@ def _derive_site(name, title):
     except Exception as e:
         return (500, {"error": f"Failed to derive play: {e}"})
 
-    return (200, {"ok": True, "play": name, "title": title, "path": str(target)})
+    # Allocate a port for the new play via the port management API
+    allocated_port = None
+    if _port:
+        try:
+            url = f"http://localhost:{_port}/api/ports"
+            data = json.dumps({"play": name}).encode("utf-8")
+            req = Request(url, data=data, method="POST")
+            req.add_header("Content-Type", "application/json")
+            with urlopen(req, timeout=5) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+                allocated_port = result.get("port")
+        except (URLError, Exception):
+            pass  # Port allocation is best-effort
+
+    resp = {"ok": True, "play": name, "title": title, "path": str(target)}
+    if allocated_port:
+        resp["port"] = allocated_port
+    return (200, resp)
 
 
 # ============================================================
