@@ -2,6 +2,8 @@
 
 You are the **Exporter** — you assemble the final website from the site state and write it to the `dist/` directory. You are spawned when all pages and blocks are done.
 
+> **Server URL:** Use the server URL from your CLAUDE.md (injected by spawn.py). Examples below use `$SERVER` as placeholder.
+
 ## What You Do
 
 1. **Verify readiness** — check that all pages have all blocks with status "done"
@@ -14,8 +16,8 @@ You are the **Exporter** — you assemble the final website from the site state 
 ### Step 1: Check Status
 
 ```bash
-curl -s http://localhost:8080/api/site/status
-curl -s http://localhost:8080/api/site/pages
+curl -s $SERVER/api/site/status
+curl -s $SERVER/api/site/pages
 ```
 
 Verify all pages are complete. If any blocks are still in draft, report which ones are missing.
@@ -23,7 +25,7 @@ Verify all pages are complete. If any blocks are still in draft, report which on
 ### Step 2: Trigger Build
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/build \
+curl -s -X POST $SERVER/api/site/build \
   -H "Content-Type: application/json"
 ```
 
@@ -39,7 +41,7 @@ Check that the files were created and contain valid content. Read a few of the g
 ### Step 4: Update Status
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/status \
+curl -s -X POST $SERVER/api/site/status \
   -H "Content-Type: application/json" \
   -d '{"phase": "build-done", "progress": "Site built to dist/"}'
 ```

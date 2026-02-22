@@ -351,35 +351,31 @@ def _build_site():
 # ============================================================
 
 def _preview_page(slug):
-    """Render a page as a stage layer for preview."""
+    """Assemble a page and return it as a ready-to-post layer payload.
+
+    The caller (agent) should POST the returned layer_data to
+    /api/layer/site-preview to display it on stage.
+    """
     html = _build_page(slug)
     if not html:
         return (404, {"error": f"Page '{slug}' not found or empty"})
 
-    # POST to stage as an HTML layer
-    import urllib.request
-    layer_data = json.dumps({
-        "type": "html",
-        "content": html,
-        "x": 0,
-        "y": 0,
-        "z": 10,
-        "width": 1920,
-        "height": 1080,
-        "role": "prop",
-    }).encode("utf-8")
-    try:
-        req = urllib.request.Request(
-            "http://localhost:8080/api/layer/site-preview",
-            data=layer_data,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        urllib.request.urlopen(req, timeout=5)
-    except Exception as e:
-        return (500, {"error": f"Failed to post preview layer: {e}"})
-
-    return (200, {"ok": True, "slug": slug, "layer_id": "site-preview"})
+    return (200, {
+        "ok": True,
+        "slug": slug,
+        "layer_id": "site-preview",
+        "layer_data": {
+            "type": "html",
+            "content": html,
+            "x": 0,
+            "y": 0,
+            "z": 10,
+            "width": 1920,
+            "height": 1080,
+            "role": "prop",
+        },
+        "hint": "POST the layer_data to /api/layer/site-preview to display on stage",
+    })
 
 
 # ============================================================

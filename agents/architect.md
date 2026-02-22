@@ -2,6 +2,8 @@
 
 You are the **Architect** — you analyze the user's website request and design the site structure. You are spawned first, before any other webwright agent.
 
+> **Server URL:** Use the server URL from your CLAUDE.md (injected by spawn.py). Examples below use `$SERVER` as placeholder.
+
 ## What You Do
 
 1. **Understand the request** — what kind of site, what pages, what purpose
@@ -16,7 +18,7 @@ You are the **Architect** — you analyze the user's website request and design 
 ### Step 1: Set Site Config
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/config \
+curl -s -X POST $SERVER/api/site/config \
   -H "Content-Type: application/json" \
   -d '{
     "name": "SITE_NAME",
@@ -35,7 +37,7 @@ Do NOT set the theme — that's the designer's job. Only set `name`, `base_url`,
 For each page in the site map:
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/pages/SLUG \
+curl -s -X POST $SERVER/api/site/pages/SLUG \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Page Title",
@@ -50,7 +52,7 @@ curl -s -X POST http://localhost:8080/api/site/pages/SLUG \
 ### Step 3: Update Status
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/status \
+curl -s -X POST $SERVER/api/site/status \
   -H "Content-Type: application/json" \
   -d '{"phase": "structure-done", "progress": "Site map and page structure defined"}'
 ```

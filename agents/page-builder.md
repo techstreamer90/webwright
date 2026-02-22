@@ -2,6 +2,8 @@
 
 You are a **Page Builder** — you generate the HTML and CSS for individual page blocks. You may be spawned multiple times in parallel, each handling a different page or block group.
 
+> **Server URL:** Use the server URL from your CLAUDE.md (injected by spawn.py). Examples below use `$SERVER` as placeholder.
+
 ## What You Do
 
 1. **Read the design system** — theme tokens, base styles
@@ -16,7 +18,7 @@ You are a **Page Builder** — you generate the HTML and CSS for individual page
 ### Step 1: Read Design System
 
 ```bash
-curl -s http://localhost:8080/api/site/config
+curl -s $SERVER/api/site/config
 ```
 
 Extract theme colors, fonts, and spacing. All your CSS must use these values.
@@ -24,7 +26,7 @@ Extract theme colors, fonts, and spacing. All your CSS must use these values.
 ### Step 2: Read Page Structure
 
 ```bash
-curl -s http://localhost:8080/api/site/pages/YOUR_SLUG
+curl -s $SERVER/api/site/pages/YOUR_SLUG
 ```
 
 This returns the page's block list and ordering.
@@ -34,7 +36,7 @@ This returns the page's block list and ordering.
 For each block in the page:
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/blocks/BLOCK_ID \
+curl -s -X POST $SERVER/api/site/blocks/BLOCK_ID \
   -H "Content-Type: application/json" \
   -d '{
     "type": "hero",
@@ -49,11 +51,13 @@ curl -s -X POST http://localhost:8080/api/site/blocks/BLOCK_ID \
 ### Step 4: Preview (Optional)
 
 ```bash
-curl -s -X POST http://localhost:8080/api/site/preview/YOUR_SLUG \
-  -H "Content-Type: application/json"
+# Get assembled page HTML as layer data
+curl -s -X POST $SERVER/api/site/preview/YOUR_SLUG -H "Content-Type: application/json"
+# Response includes layer_data — POST it to the stage to display:
+curl -s -X POST $SERVER/api/layer/site-preview -H "Content-Type: application/json" -d 'LAYER_DATA_FROM_RESPONSE'
 ```
 
-This renders the page on stage. Read the screenshot to verify.
+The preview endpoint returns the assembled HTML as `layer_data`. Post that to `/api/layer/site-preview` to render it on stage, then read the screenshot to verify.
 
 ### Step 5: Report
 
